@@ -23,7 +23,6 @@ public class DepositoService {
     }
 
     public Deposito crear(Deposito deposito) {
-        //esta linea no entiendo muy bien su funcion
         deposito.setId(null);
         return depositoRepository.save(deposito);
     }
@@ -31,19 +30,15 @@ public class DepositoService {
     public Optional<Deposito> actualizar(Long id, Deposito datosNuevos) {
         Optional<Deposito> existente = buscarPorId(id);
         if (existente.isEmpty()) {
-            //Devuelvo vacio?
             return Optional.empty();
         }
-        //que hace esta linea?
         Deposito deposito = existente.get();
         deposito.setNombre(datosNuevos.getNombre());
         deposito.setDireccion(datosNuevos.getDireccion());
-        //que es of...?
         return Optional.of(depositoRepository.save(deposito));
     }
 
     public boolean eliminar(Long id) {
-        //si deposito es distinto a existir?
         if (!depositoRepository.existsById(id)) {
             return false;
         }
