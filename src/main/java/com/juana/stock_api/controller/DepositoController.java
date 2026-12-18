@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/depositos")
@@ -25,34 +24,23 @@ public class DepositoController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Deposito> buscarPorId(@PathVariable Long id) {
-        Optional<Deposito> deposito = depositoService.buscarPorId(id);
-        if (deposito.isPresent()) {
-            return ResponseEntity.ok(deposito.get());
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(depositoService.buscarPorId(id));
     }
 
     @PostMapping
     public ResponseEntity<Deposito> crear(@Valid @RequestBody Deposito deposito) {
-        Deposito creada = depositoService.crear(deposito);
-        return ResponseEntity.status(HttpStatus.CREATED).body(creada);
+        return ResponseEntity.status(HttpStatus.CREATED).body(depositoService.crear(deposito));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Deposito> actualizar(@PathVariable Long id, @Valid @RequestBody Deposito datosNuevos) {
-        Optional<Deposito> actualizada = depositoService.actualizar(id, datosNuevos);
-        if (actualizada.isPresent()) {
-            return ResponseEntity.ok(actualizada.get());
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(depositoService.actualizar(id, datosNuevos));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        if (depositoService.eliminar(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        depositoService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 
 }
