@@ -1,12 +1,13 @@
 package com.juana.stock_api.service;
 
+import com.juana.stock_api.exception.RecursoDuplicadoException;
+import com.juana.stock_api.exception.RecursoNoEncontradoException;
 import com.juana.stock_api.model.Deposito;
 import com.juana.stock_api.repository.DepositoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -18,31 +19,32 @@ public class DepositoService {
         return depositoRepository.findAll();
     }
 
-    public Optional<Deposito> buscarPorId(Long id) {
-        return depositoRepository.findById(id);
+    public Deposito buscarPorId(Long id) {
+        return depositoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el depósito con id " + id));
     }
 
     public Deposito crear(Deposito deposito) {
+        if (depositoRepository.existsByNombre(deposito.getNombre())) {
+            throw new RecursoDuplicadoException("Ya existe un depósito llamado " + deposito.getNombre());
+        }
         deposito.setId(null);
         return depositoRepository.save(deposito);
     }
 
-    public Optional<Deposito> actualizar(Long id, Deposito datosNuevos) {
-        Optional<Deposito> existente = buscarPorId(id);
-        if (existente.isEmpty()) {
-            return Optional.empty();
+    public Deposito actualizar(Long id, Deposito datosNuevos) {
+        Deposito deposito = buscarPorId(id);
+        boolean cambioElNombre = !deposito.getNombre().equals(datosNuevos.getNombre());
+        if(cambioElNombre && depositoRepository.existsByNombre(datosNuevos.getNombre())) {
+            throw new RecursoDuplicadoException("Ya existe un depósito llamado " + datosNuevos.getNombre());
         }
-        Deposito deposito = existente.get();
         deposito.setNombre(datosNuevos.getNombre());
         deposito.setDireccion(datosNuevos.getDireccion());
-        return Optional.of(depositoRepository.save(deposito));
+        return depositoRepository.save(deposito);
     }
 
-    public boolean eliminar(Long id) {
-        if (!depositoRepository.existsById(id)) {
-            return false;
-        }
-        depositoRepository.deleteById(id);
-        return true;
+    public void eliminar(Long id) {
+        Deposito deposito = buscarPorId(id);
+        depositoRepository.delete(deposito);
     }
 }

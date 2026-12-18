@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/categorias")
@@ -25,33 +24,22 @@ public class CategoriaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Categoria> buscarPorId(@PathVariable Long id) {
-        Optional<Categoria> categoria = categoriaService.buscarPorId(id);
-        if (categoria.isPresent()) {
-            return ResponseEntity.ok(categoria.get());
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(categoriaService.buscarPorId(id));
     }
 
     @PostMapping
     public ResponseEntity<Categoria> crear(@Valid @RequestBody Categoria categoria) {
-        Categoria creada = categoriaService.crear(categoria);
-        return ResponseEntity.status(HttpStatus.CREATED).body(creada);
+        return ResponseEntity.status(HttpStatus.CREATED).body(categoriaService.crear(categoria));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Categoria> actualizar(@PathVariable Long id, @Valid @RequestBody Categoria datosNuevos) {
-        Optional<Categoria> actualizada = categoriaService.actualizar(id, datosNuevos);
-        if (actualizada.isPresent()) {
-            return ResponseEntity.ok(actualizada.get());
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(categoriaService.actualizar(id, datosNuevos));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        if (categoriaService.eliminar(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        categoriaService.eliminar(id);
+        return ResponseEntity.noContent().build();
     }
 }
