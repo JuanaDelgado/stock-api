@@ -3,8 +3,10 @@ package com.juana.stock_api.mapper;
 import com.juana.stock_api.dto.MovimientoResponse;
 import com.juana.stock_api.model.Deposito;
 import com.juana.stock_api.model.Movimiento;
+import org.springframework.stereotype.Component;
 
-public class MoviemientoMapper {
+@Component
+public class MovimientoMapper {
 
     public MovimientoResponse toResponse(Movimiento movimiento) {
         return new MovimientoResponse(
